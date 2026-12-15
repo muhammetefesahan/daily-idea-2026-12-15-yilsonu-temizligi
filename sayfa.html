@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yılsonu Temizliği</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>/*STIL*/</style>
+</head>
+<body>
+  <header>
+    <h1>🧹 Yılsonu Temizliği</h1>
+    <p>Yeni yıla temiz bir evle girmek istiyorum. Evdekilerin ne kadar vakti olduğunu ve yapılacak işleri yazayım; işleri yukarıdan aşağıya sıraya koyup gün gün kime düştüğünü göreyim.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart" id="tarihKart">
+        <h2>Ne zamana kadar?</h2>
+        <div class="ikili">
+          <label>Başlıyorum<input type="date" id="baslangic"></label>
+          <label>Bitmiş olmalı<input type="date" id="bitis"></label>
+        </div>
+        <p class="not uyari" id="tarihHata" hidden></p>
+      </div>
+
+      <div class="kart" id="kisiKart">
+        <h2>Evdekiler</h2>
+        <div class="kisi-bas" aria-hidden="true"><span>Ad</span><span>Hafta içi (dk/gün)</span><span>Hafta sonu (dk/gün)</span><span></span></div>
+        <div id="kisiler"></div>
+        <div class="satir-alt">
+          <button class="ikinci" id="kisiEkle">+ Kişi ekle</button>
+          <span id="kisiToplam"></span>
+        </div>
+      </div>
+
+      <div class="kart" id="isKart">
+        <div class="baslik">
+          <h2>İşler</h2>
+          <div class="secimler">
+            <button class="ikinci" id="ornek">Örnekle başla</button>
+            <button class="ikinci" id="temizle">Hepsini sil</button>
+          </div>
+        </div>
+        <div class="is-bas" aria-hidden="true"><span>Oda</span><span>İş</span><span>Yükseklik</span><span>Dakika</span><span>Kim</span><span></span></div>
+        <div id="isler"></div>
+        <div class="satir-alt">
+          <button class="ikinci" id="isEkle">+ İş ekle</button>
+          <span id="isToplam"></span>
+        </div>
+        <p class="not">Toz yukarıdan aşağı düşer. Bu yüzden aynı odada önce <b>yukarısı</b> (tavan, avize, dolap üstü), sonra <b>orta</b> (cam, raf, tezgâh), en son <b>aşağısı</b> (yer, halı) yapılır. "Kim" boşsa işi kim en erken bitirebilecekse ona veriyorum.</p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart ozet" id="ozet" aria-live="polite"></div>
+
+      <div class="kart" id="payKart">
+        <h2>Kim ne kadar yapıyor?</h2>
+        <div id="paylar"></div>
+        <p class="not" id="payNot"></p>
+      </div>
+
+      <div class="kart" id="planKart">
+        <div class="baslik">
+          <h2>Gün gün plan</h2>
+          <button class="ikinci" id="isaretSil" hidden>İşaretleri kaldır</button>
+        </div>
+        <div id="plan"></div>
+      </div>
+
+      <p class="not dipnot">Bu bir plan önerisi. Süreler benim tahminim; işler günler arasında bölünmüyor. Planı kurarken her işi sırayla, onu en erken bitirebilecek kişiye veriyorum; bu her zaman mümkün olan en kısa plan olmayabilir. Yazdıklarım sadece bu tarayıcıda saklanıyor.</p>
+    </section>
+  </main>
+  <script type="module">/*BETIK*/</script>
+</body>
+</html>

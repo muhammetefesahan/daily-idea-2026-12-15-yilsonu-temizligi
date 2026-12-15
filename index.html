@@ -1,0 +1,616 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yılsonu Temizliği</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --ink: #0d0709; --ink2: #1a0d10; --border: #3a1a1e; --cream: #fff1d2;
+  --gold: #ffcf3a; --red: #c8322b; --teal: #5fd7ff; --green: #5fcf7a; --orange: #ff8a3d;
+  --soft: #c9b9a0; --kirmizi-yazi: #ff8f86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: Rubik, system-ui, sans-serif; }
+header { padding: 22px 28px 6px; }
+h1 { margin: 0; font-size: 30px; font-weight: 800; color: var(--gold); }
+header p { margin: 6px 0 0; color: var(--soft); max-width: 900px; }
+main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; padding: 14px 28px 28px; align-items: start; }
+.sol, .sag { min-width: 0; }
+.kart { background: var(--ink2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.kart h2 { margin: 0 0 12px; font-size: 18px; color: var(--gold); }
+.not { color: var(--soft); font-size: 13px; margin: 10px 0 0; line-height: 1.45; }
+.not b { color: var(--cream); }
+.uyari, .not.uyari { color: var(--kirmizi-yazi); }
+.dipnot { margin: 0 4px; }
+.bos { color: var(--soft); font-size: 14px; margin: 4px 0; }
+
+button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 7px 12px; cursor: pointer; background: var(--gold); color: var(--ink); }
+button:hover { filter: brightness(1.1); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.ikinci { background: var(--ink); color: var(--cream); border: 1px solid var(--border); }
+.sil { background: var(--ink); color: var(--kirmizi-yazi); border: 1px solid var(--border); padding: 7px 10px; }
+input, select { font: inherit; color: var(--cream); background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; width: 100%; min-width: 0; }
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+input.hatali, select.hatali { border-color: var(--kirmizi-yazi); }
+input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--green); margin: 0; flex: none; }
+label { display: grid; gap: 6px; font-size: 13px; color: var(--soft); }
+.ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.baslik { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.baslik h2 { margin: 0; }
+.secimler { display: flex; gap: 8px; flex-wrap: wrap; }
+.satir-alt { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--soft); }
+.satir-alt b { color: var(--cream); }
+
+/* Kişiler ve işler */
+.kisi-bas, .kisi { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
+.is-bas, .is { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.7fr) minmax(0, 1.05fr) minmax(0, .6fr) minmax(0, 1.05fr) 40px; gap: 8px; align-items: center; }
+.kisi-bas, .is-bas { font-size: 12px; color: var(--soft); padding-bottom: 6px; }
+.kisi, .is { padding: 4px 0; }
+.kisi input, .is input, .is select { padding: 7px 8px; }
+.kisi .ad-k { position: relative; }
+.kisi .ad-k input { padding-left: 26px; }
+.kisi .nokta { position: absolute; left: 9px; bottom: 13px; width: 10px; height: 10px; border-radius: 50%; }
+.kisi .uyari, .is .uyari { grid-column: 1 / -1; font-size: 12px; margin: 0; }
+.etiket-m { display: none; }
+
+/* Özet */
+.ozet { border-color: var(--gold); }
+.ozet .etiket { font-size: 13px; color: var(--soft); }
+.ozet .dev { font-size: 32px; font-weight: 800; color: var(--gold); line-height: 1.15; margin: 4px 0 6px; }
+.ozet .dev.gec { color: var(--kirmizi-yazi); }
+.ozet .cumle { margin: 0 0 12px; color: var(--soft); line-height: 1.5; }
+.ozet .cumle b { color: var(--cream); }
+.kutular { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kutular > div { background: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.kutular b { display: block; font-size: 20px; }
+.kutular span { font-size: 12px; color: var(--soft); }
+.ilerleme { height: 12px; background: var(--ink); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+.ilerleme i { display: block; height: 100%; background: var(--green); border-radius: 99px; transition: width .3s; }
+
+/* Paylar */
+.pay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; }
+.pay .ad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pay .ad small { display: block; color: var(--soft); font-size: 12px; }
+.pay .cubuk { position: relative; height: 14px; background: var(--ink); border: 1px solid var(--border); border-radius: 99px; }
+.pay .cubuk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
+.pay .cubuk em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--cream); border-radius: 2px; }
+.pay b { font-size: 14px; text-align: right; white-space: nowrap; }
+
+/* Plan */
+.gun { border-top: 1px solid var(--border); padding: 10px 0 6px; }
+.gun:first-child { border-top: 0; padding-top: 0; }
+.gun h3 { margin: 0 0 6px; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
+.gun h3 span { color: var(--soft); font-weight: 400; font-size: 13px; }
+.gun h3.gecmis { color: var(--kirmizi-yazi); }
+.plan-is { display: flex; gap: 10px; align-items: center; padding: 5px 0; font-size: 14px; cursor: pointer; color: var(--cream); }
+.plan-is .yazi { flex: 1; min-width: 0; }
+.plan-is small { color: var(--soft); }
+.plan-is .rozet { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: var(--ink); white-space: nowrap; }
+.plan-is.bitti .yazi { text-decoration: line-through; opacity: .55; }
+.sigmayan { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--red); border-radius: 12px; font-size: 14px; }
+.sigmayan b { color: var(--kirmizi-yazi); }
+
+@media (max-width: 1000px) {
+  main { display: flex; flex-direction: column; align-items: stretch; padding: 12px 16px 24px; }
+  header { padding: 18px 16px 4px; }
+  .sol, .sag { display: contents; }
+  #tarihKart { order: 1; } #kisiKart { order: 2; } #isKart { order: 3; }
+  #ozet { order: 4; } #planKart { order: 5; } #payKart { order: 6; } .dipnot { order: 7; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 26px; }
+  .ozet .dev { font-size: 26px; }
+  .kisi-bas, .is-bas { display: none; }
+  .etiket-m { display: block; }
+  .kisi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; border-bottom: 1px solid var(--border); padding: 8px 0; }
+  .kisi .ad-k { grid-column: 1 / 3; }
+  .kisi .sil { grid-column: 3; grid-row: 1; align-self: end; }
+  .is { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; border-bottom: 1px solid var(--border); padding: 8px 0; }
+  .is .is-ad { grid-column: 1 / 3; grid-row: 1; }
+  .is .sil { grid-column: 3; grid-row: 1; align-self: end; }
+  .is .oda-k { grid-column: 1; grid-row: 2; }
+  .is .kat-k { grid-column: 2 / 4; grid-row: 2; }
+  .is .dk-k { grid-column: 1; grid-row: 3; }
+  .is .kim-k { grid-column: 2 / 4; grid-row: 3; }
+  .is .uyari { grid-row: 4; }
+  .kutular b { font-size: 17px; }
+  .pay { grid-template-columns: minmax(0, 1fr) auto; }
+  .pay .cubuk { grid-column: 1 / -1; grid-row: 2; }
+}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🧹 Yılsonu Temizliği</h1>
+    <p>Yeni yıla temiz bir evle girmek istiyorum. Evdekilerin ne kadar vakti olduğunu ve yapılacak işleri yazayım; işleri yukarıdan aşağıya sıraya koyup gün gün kime düştüğünü göreyim.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart" id="tarihKart">
+        <h2>Ne zamana kadar?</h2>
+        <div class="ikili">
+          <label>Başlıyorum<input type="date" id="baslangic"></label>
+          <label>Bitmiş olmalı<input type="date" id="bitis"></label>
+        </div>
+        <p class="not uyari" id="tarihHata" hidden></p>
+      </div>
+
+      <div class="kart" id="kisiKart">
+        <h2>Evdekiler</h2>
+        <div class="kisi-bas" aria-hidden="true"><span>Ad</span><span>Hafta içi (dk/gün)</span><span>Hafta sonu (dk/gün)</span><span></span></div>
+        <div id="kisiler"></div>
+        <div class="satir-alt">
+          <button class="ikinci" id="kisiEkle">+ Kişi ekle</button>
+          <span id="kisiToplam"></span>
+        </div>
+      </div>
+
+      <div class="kart" id="isKart">
+        <div class="baslik">
+          <h2>İşler</h2>
+          <div class="secimler">
+            <button class="ikinci" id="ornek">Örnekle başla</button>
+            <button class="ikinci" id="temizle">Hepsini sil</button>
+          </div>
+        </div>
+        <div class="is-bas" aria-hidden="true"><span>Oda</span><span>İş</span><span>Yükseklik</span><span>Dakika</span><span>Kim</span><span></span></div>
+        <div id="isler"></div>
+        <div class="satir-alt">
+          <button class="ikinci" id="isEkle">+ İş ekle</button>
+          <span id="isToplam"></span>
+        </div>
+        <p class="not">Toz yukarıdan aşağı düşer. Bu yüzden aynı odada önce <b>yukarısı</b> (tavan, avize, dolap üstü), sonra <b>orta</b> (cam, raf, tezgâh), en son <b>aşağısı</b> (yer, halı) yapılır. "Kim" boşsa işi kim en erken bitirebilecekse ona veriyorum.</p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart ozet" id="ozet" aria-live="polite"></div>
+
+      <div class="kart" id="payKart">
+        <h2>Kim ne kadar yapıyor?</h2>
+        <div id="paylar"></div>
+        <p class="not" id="payNot"></p>
+      </div>
+
+      <div class="kart" id="planKart">
+        <div class="baslik">
+          <h2>Gün gün plan</h2>
+          <button class="ikinci" id="isaretSil" hidden>İşaretleri kaldır</button>
+        </div>
+        <div id="plan"></div>
+      </div>
+
+      <p class="not dipnot">Bu bir plan önerisi. Süreler benim tahminim; işler günler arasında bölünmüyor. Planı kurarken her işi sırayla, onu en erken bitirebilecek kişiye veriyorum; bu her zaman mümkün olan en kısa plan olmayabilir. Yazdıklarım sadece bu tarayıcıda saklanıyor.</p>
+    </section>
+  </main>
+  <script type="module">
+// ---- core.mjs ----
+// Yılsonu Temizliği: hesap çekirdeği (ekrana dokunmaz, testlenir)
+
+const KATLAR = { ust: 'Yukarısı', orta: 'Orta', alt: 'Aşağısı' };
+const KAT_SIRA = { ust: 0, orta: 1, alt: 2 };
+const EN_COK_GUN = 366;
+
+const sayiOku = s => {
+  const t = String(s ?? '').trim().replace(/\s/g, '').replace(/dk|dakika/gi, '');
+  if (!/^-?\d+([.,]\d+)?$/.test(t)) return NaN;
+  return Number(t.replace(',', '.'));
+};
+
+function sureYaz(dk) {
+  const d = Math.round(dk);
+  if (d < 60) return `${d} dk`;
+  const s = Math.floor(d / 60), k = d % 60;
+  return k ? `${s} sa ${k} dk` : `${s} sa`;
+}
+
+// ---------- Tarih (UTC, saat dilimi kaymasın) ----------
+function tarihOku(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return null;
+  const [y, a, g] = iso.split('-').map(Number);
+  const t = new Date(Date.UTC(y, a - 1, g));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === a - 1 && t.getUTCDate() === g ? t : null;
+}
+const isoYaz = t => t.toISOString().slice(0, 10);
+const gunEkle = (iso, n) => { const t = tarihOku(iso); t.setUTCDate(t.getUTCDate() + n); return isoYaz(t); };
+const gunFarki = (a, b) => Math.round((tarihOku(b) - tarihOku(a)) / 86400000);
+const haftaSonuMu = iso => [0, 6].includes(tarihOku(iso).getUTCDay());
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+function tarihYaz(iso, gunAdi = true) {
+  const t = tarihOku(iso);
+  return `${t.getUTCDate()} ${AYLAR[t.getUTCMonth()]}${gunAdi ? ' ' + GUNLER[t.getUTCDay()] : ''}`;
+}
+
+// Bir kişinin o günkü süresi
+const kapasite = (kisi, iso) => (haftaSonuMu(iso) ? kisi.haftaSonu : kisi.haftaIci);
+
+// ---------- Doğrulama ----------
+function kisiHatasi(k) {
+  if (!String(k.ad ?? '').trim()) return 'Kişinin bir adı olmalı.';
+  for (const [alan, ad] of [['haftaIci', 'Hafta içi'], ['haftaSonu', 'Hafta sonu']]) {
+    if (!Number.isFinite(k[alan]) || k[alan] < 0 || k[alan] > 960) return `${ad} süresi 0 ile 960 dakika arasında olmalı.`;
+  }
+  return '';
+}
+function gorevHatasi(g, kisiAdlari = null) {
+  if (!Number.isFinite(g.dakika) || g.dakika <= 0 || g.dakika > 960) return 'Süre 1 ile 960 dakika arasında olmalı.';
+  if (!(g.kat in KATLAR)) return 'Yükseklik yukarısı, orta ya da aşağısı olmalı.';
+  if (g.kim && kisiAdlari && !kisiAdlari.includes(g.kim)) return `"${g.kim}" diye biri listede yok.`;
+  return '';
+}
+
+// Toz yukarıdan aşağı düşer: aynı odada önce yukarısı, sonra orta, en son aşağısı.
+// Odalar listedeki sırayla, aynı odada aynı yükseklikteki işler listedeki sırayla.
+function sirala(gorevler) {
+  const odaSira = new Map();
+  gorevler.forEach(g => { if (!odaSira.has(g.oda)) odaSira.set(g.oda, odaSira.size); });
+  return gorevler.map((g, i) => ({ ...g, i }))
+    .sort((a, b) => odaSira.get(a.oda) - odaSira.get(b.oda) || KAT_SIRA[a.kat] - KAT_SIRA[b.kat] || a.i - b.i);
+}
+
+// (gün, dakika) çiftlerini karşılaştır
+const once = (a, b) => a.gun < b.gun || (a.gun === b.gun && a.dk < b.dk);
+const enGec = (a, b) => (once(a, b) ? b : a);
+
+// Bir kişinin, en erken "t" anından sonra bu işi bölmeden bitirebileceği ilk yer
+function yerBul(kisi, imlec, t, dur, bas) {
+  let { gun, dk } = enGec(imlec, t);
+  for (; gun < EN_COK_GUN; gun++, dk = 0) {
+    const cap = kapasite(kisi, gunEkle(bas, gun));
+    if (dk + dur <= cap) return { gun, bas: dk, bit: dk + dur };
+  }
+  return null;
+}
+
+/**
+ * Planı kurar. Her iş sırayla, onu en erken bitirebilecek kişiye verilir
+ * (eşitlikte o ana kadar en az iş almış kişiye). İş günler arasında bölünmez.
+ * Aynı odada aşağıdaki bir iş, o odanın daha yukarıdaki bütün işleri bitmeden başlamaz.
+ */
+function planla({ kisiler, gorevler, baslangic, bitis }) {
+  const sira = sirala(gorevler);
+  const imlec = kisiler.map(() => ({ gun: 0, dk: 0 }));
+  const yuk = kisiler.map(() => 0);
+  const atamalar = [], sigmayan = [];
+  const odaKatBitis = new Map(); // "oda|kat" -> en geç bitiş
+
+  for (const g of sira) {
+    // bu işten önce bitmesi gereken: aynı odanın daha yukarı katları
+    let t = { gun: 0, dk: 0 };
+    for (const [kat, s] of Object.entries(KAT_SIRA)) {
+      if (s < KAT_SIRA[g.kat]) { const b = odaKatBitis.get(g.oda + '|' + kat); if (b) t = enGec(t, b); }
+    }
+    let en = null;
+    kisiler.forEach((k, ki) => {
+      if (g.kim && g.kim !== k.ad) return;
+      const y = yerBul(k, imlec[ki], t, g.dakika, baslangic);
+      if (!y) return;
+      if (!en || once({ gun: y.gun, dk: y.bit }, { gun: en.gun, dk: en.bit })
+        || (y.gun === en.gun && y.bit === en.bit && yuk[ki] < yuk[en.ki])) en = { ...y, ki };
+    });
+    if (!en) { sigmayan.push({ ...g, neden: g.kim ? `${g.kim} bir günde bu kadar zaman ayıramıyor.` : 'Kimse bir günde bu kadar zaman ayıramıyor.' }); continue; }
+    imlec[en.ki] = { gun: en.gun, dk: en.bit };
+    yuk[en.ki] += g.dakika;
+    const anahtar = g.oda + '|' + g.kat;
+    odaKatBitis.set(anahtar, enGec(odaKatBitis.get(anahtar) || { gun: 0, dk: 0 }, { gun: en.gun, dk: en.bit }));
+    atamalar.push({ ...g, kisi: kisiler[en.ki].ad, ki: en.ki, gun: en.gun, tarih: gunEkle(baslangic, en.gun), bas: en.bas, bit: en.bit });
+  }
+
+  const sonGun = atamalar.length ? Math.max(...atamalar.map(a => a.gun)) : -1;
+  const sonTarih = sonGun >= 0 ? gunEkle(baslangic, sonGun) : null;
+  const sureGun = gunFarki(baslangic, bitis); // bitiş günü dahil son gün indisi
+  const toplam = gorevler.reduce((s, g) => s + (Number.isFinite(g.dakika) ? g.dakika : 0), 0);
+  // her kişinin başlangıçtan bitişe kadar ayırabileceği toplam süre
+  const zaman = kisiler.map(k => { let s = 0; for (let d = 0; d <= sureGun; d++) s += kapasite(k, gunEkle(baslangic, d)); return s; });
+  const zamanTop = zaman.reduce((a, b) => a + b, 0);
+  const planli = yuk.reduce((a, b) => a + b, 0);
+
+  // gün gün
+  const gunler = [];
+  for (let d = 0; d <= sonGun; d++) {
+    const isler = atamalar.filter(a => a.gun === d).sort((a, b) => a.bas - b.bas || a.ki - b.ki);
+    if (isler.length) gunler.push({ gun: d, tarih: gunEkle(baslangic, d), isler, dakika: isler.reduce((s, a) => s + a.dakika, 0) });
+  }
+
+  return {
+    atamalar, sigmayan, gunler, sonTarih, toplam, planli,
+    gecikme: sonGun >= 0 ? Math.max(0, sonGun - sureGun) : 0,
+    yetisir: sigmayan.length === 0 && sonGun <= sureGun,
+    kisiler: kisiler.map((k, ki) => ({
+      ad: k.ad, dakika: yuk[ki], zaman: zaman[ki],
+      pay: planli > 0 ? (yuk[ki] / planli) * 100 : 0,
+      adilPay: zamanTop > 0 ? (zaman[ki] / zamanTop) * 100 : 0,
+      is: atamalar.filter(a => a.ki === ki).length,
+    })),
+    zamanTop,
+  };
+}
+
+// ---------- Örnek ----------
+const ORNEK_KISILER = [
+  { ad: 'Ben', haftaIci: 60, haftaSonu: 180 },
+  { ad: 'Annem', haftaIci: 90, haftaSonu: 120 },
+  { ad: 'Kardeşim', haftaIci: 30, haftaSonu: 90 },
+];
+const G = (oda, ad, kat, dakika, kim = '') => ({ oda, ad, kat, dakika, kim });
+const ORNEK_GOREVLER = [
+  G('Salon', 'Tavan köşeleri ve örümcek ağları', 'ust', 15),
+  G('Salon', 'Avize ve lambaların tozu', 'ust', 20),
+  G('Salon', 'Perdeleri söküp yıkamak', 'ust', 30),
+  G('Salon', 'Pencere camları', 'orta', 40),
+  G('Salon', 'Kitaplık ve rafların tozu', 'orta', 30),
+  G('Salon', 'Kanepe altı', 'alt', 20),
+  G('Salon', 'Halı süpürme', 'alt', 25),
+  G('Mutfak', 'Dolap üstleri', 'ust', 20),
+  G('Mutfak', 'Aspiratör filtresi', 'ust', 30),
+  G('Mutfak', 'Buzdolabının içi', 'orta', 45),
+  G('Mutfak', 'Fırının içi', 'orta', 40),
+  G('Mutfak', 'Tezgâh ve fayanslar', 'orta', 25),
+  G('Mutfak', 'Yer silme', 'alt', 15),
+  G('Banyo', 'Fayans derzleri', 'orta', 40),
+  G('Banyo', 'Lavabo, klozet ve ayna', 'orta', 20),
+  G('Banyo', 'Yer silme', 'alt', 15),
+  G('Yatak odası', 'Dolap üstü', 'ust', 15),
+  G('Yatak odası', 'Gardırobu ayıklamak', 'orta', 60, 'Ben'),
+  G('Yatak odası', 'Yatak altı', 'alt', 20),
+  G('Balkon', 'Balkonu yıkamak', 'alt', 40),
+];
+
+// ---- app.mjs ----
+
+const $ = id => document.getElementById(id);
+const ANAHTAR = 'yilsonu-temizligi-v1';
+const EN_COK_KISI = 8, EN_COK_IS = 60;
+const RENK = ['#5fd7ff', '#ff8a3d', '#5fcf7a', '#ffcf3a', '#ff8f86', '#c9a7ff', '#7ee0c3', '#f2a6d0'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Bugünü yerel saatle al (UTC'ye çevirince gece yarısı kayabilir)
+const simdi = new Date();
+const BUGUN = isoYaz(new Date(Date.UTC(simdi.getFullYear(), simdi.getMonth(), simdi.getDate())));
+const YIL_SONU = `${simdi.getFullYear()}-12-31`;
+
+const ornek = () => ({
+  baslangic: BUGUN, bitis: YIL_SONU,
+  kisiler: ORNEK_KISILER.map(k => ({ ad: k.ad, haftaIci: String(k.haftaIci), haftaSonu: String(k.haftaSonu) })),
+  isler: ORNEK_GOREVLER.map(g => ({ ...g, dakika: String(g.dakika) })),
+  bitti: {},
+});
+
+let durum = yukle();
+function yukle() {
+  try {
+    const d = JSON.parse(localStorage.getItem(ANAHTAR));
+    if (d && Array.isArray(d.kisiler) && Array.isArray(d.isler)) return { ...ornek(), ...d, bitti: d.bitti || {} };
+  } catch { /* bozuk kayıt: örnekle başla */ }
+  return ornek();
+}
+function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(durum)); } catch { /* gizli pencere vb. */ } }
+const isAnahtar = g => g.oda.trim() + '|' + g.ad.trim();
+
+// ---------- Tarihler ----------
+$('baslangic').addEventListener('input', e => { durum.baslangic = e.target.value; hesapla(); });
+$('bitis').addEventListener('input', e => { durum.bitis = e.target.value; hesapla(); });
+
+// ---------- Kişiler ----------
+function kisileriCiz() {
+  $('kisiler').innerHTML = durum.kisiler.map((k, i) => `
+    <div class="kisi" data-i="${i}">
+      <label class="ad-k"><span class="etiket-m">Ad</span><i class="nokta" style="background:${RENK[i % RENK.length]}"></i><input data-k="ad" value="${esc(k.ad)}" placeholder="${i + 1}. kişi" aria-label="Kişinin adı" autocomplete="off"></label>
+      <label><span class="etiket-m">Hafta içi (dk/gün)</span><input data-k="haftaIci" value="${esc(k.haftaIci)}" inputmode="numeric" aria-label="Hafta içi günde kaç dakika" autocomplete="off"></label>
+      <label><span class="etiket-m">Hafta sonu (dk/gün)</span><input data-k="haftaSonu" value="${esc(k.haftaSonu)}" inputmode="numeric" aria-label="Hafta sonu günde kaç dakika" autocomplete="off"></label>
+      <button class="sil" data-sil="${i}" aria-label="${esc(k.ad || (i + 1) + '. kişi')} kişisini sil" title="Sil">✕</button>
+      <p class="uyari" hidden></p>
+    </div>`).join('') || '<p class="bos">Henüz kimse yok.</p>';
+  $('kisiEkle').disabled = durum.kisiler.length >= EN_COK_KISI;
+}
+$('kisiler').addEventListener('input', e => {
+  const s = e.target.closest('.kisi'), k = e.target.dataset.k; if (!s || !k) return;
+  const kisi = durum.kisiler[+s.dataset.i], eski = kisi.ad.trim();
+  kisi[k] = e.target.value;
+  if (k === 'ad') {
+    // adı değişen kişiye verilmiş işler onunla gelsin
+    if (eski && kisi.ad.trim()) durum.isler.forEach(g => { if (g.kim === eski) g.kim = kisi.ad.trim(); });
+    kimSecenekleri();
+  }
+  hesapla();
+});
+$('kisiler').addEventListener('click', e => {
+  const i = e.target.dataset.sil; if (i === undefined) return;
+  const ad = durum.kisiler[+i].ad.trim();
+  durum.kisiler.splice(+i, 1);
+  // silinen kişiye zorunlu verilmiş işler "herkes"e döner
+  durum.isler.forEach(g => { if (g.kim && g.kim === ad) g.kim = ''; });
+  kisileriCiz(); isleriCiz(); hesapla();
+});
+$('kisiEkle').addEventListener('click', () => {
+  if (durum.kisiler.length >= EN_COK_KISI) return;
+  durum.kisiler.push({ ad: '', haftaIci: '60', haftaSonu: '120' });
+  kisileriCiz(); kimSecenekleri(); hesapla();
+  $('kisiler').querySelector('.kisi:last-child input').focus();
+});
+
+// ---------- İşler ----------
+const kisiAdlari = () => durum.kisiler.map(k => k.ad.trim()).filter(Boolean);
+const kimHtml = sec => {
+  const adlar = [...new Set(kisiAdlari())];
+  if (sec && !adlar.includes(sec)) adlar.push(sec); // yazım sırasında kaybolmasın; hata olarak gösterilir
+  return `<option value="">Herkes</option>` + adlar.map(a => `<option value="${esc(a)}"${a === sec ? ' selected' : ''}>${esc(a)}</option>`).join('');
+};
+function isleriCiz() {
+  $('isler').innerHTML = durum.isler.map((g, i) => `
+    <div class="is" data-i="${i}">
+      <label class="oda-k"><span class="etiket-m">Oda</span><input data-k="oda" value="${esc(g.oda)}" placeholder="Oda" aria-label="Oda" autocomplete="off"></label>
+      <label class="is-ad"><span class="etiket-m">İş</span><input data-k="ad" value="${esc(g.ad)}" placeholder="${i + 1}. iş" aria-label="İş" autocomplete="off"></label>
+      <label class="kat-k"><span class="etiket-m">Yükseklik</span><select data-k="kat" aria-label="Yükseklik">${Object.entries(KATLAR).map(([k, v]) => `<option value="${k}"${k === g.kat ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+      <label class="dk-k"><span class="etiket-m">Dakika</span><input data-k="dakika" value="${esc(g.dakika)}" inputmode="numeric" aria-label="Kaç dakika sürer" autocomplete="off"></label>
+      <label class="kim-k"><span class="etiket-m">Kim</span><select data-k="kim" aria-label="Kim yapacak">${kimHtml(g.kim)}</select></label>
+      <button class="sil" data-sil="${i}" aria-label="${esc(g.ad || (i + 1) + '. iş')} işini sil" title="Sil">✕</button>
+      <p class="uyari" hidden></p>
+    </div>`).join('') || '<p class="bos">Henüz iş yok. "+ İş ekle" ya da "Örnekle başla".</p>';
+  $('isEkle').disabled = durum.isler.length >= EN_COK_IS;
+}
+function kimSecenekleri() {
+  $('isler').querySelectorAll('.is').forEach(s => { s.querySelector('[data-k="kim"]').innerHTML = kimHtml(durum.isler[+s.dataset.i].kim); });
+}
+$('isler').addEventListener('input', e => {
+  const s = e.target.closest('.is'), k = e.target.dataset.k; if (!s || !k) return;
+  durum.isler[+s.dataset.i][k] = e.target.value;
+  hesapla();
+});
+$('isler').addEventListener('click', e => {
+  const i = e.target.dataset.sil; if (i === undefined) return;
+  durum.isler.splice(+i, 1); isleriCiz(); hesapla();
+});
+$('isEkle').addEventListener('click', () => {
+  if (durum.isler.length >= EN_COK_IS) return;
+  const son = durum.isler[durum.isler.length - 1];
+  durum.isler.push({ oda: son ? son.oda : '', ad: '', kat: 'orta', dakika: '20', kim: '' });
+  isleriCiz(); hesapla();
+  $('isler').querySelector('.is:last-child [data-k="ad"]').focus();
+});
+$('ornek').addEventListener('click', () => {
+  if (durum.isler.length && !confirm('Kişiler ve işler örnekle değişsin mi? Yazdıklarım silinir.')) return;
+  const o = ornek(); durum = { ...o, baslangic: durum.baslangic, bitis: durum.bitis }; ciz();
+});
+$('temizle').addEventListener('click', () => {
+  if (!confirm('Bütün işler ve işaretler silinsin mi?')) return;
+  durum.isler = []; durum.bitti = {}; isleriCiz(); hesapla();
+});
+
+// ---------- Plan işaretleri ----------
+$('plan').addEventListener('change', e => {
+  const a = e.target.dataset.bitti; if (a === undefined) return;
+  if (e.target.checked) durum.bitti[a] = true; else delete durum.bitti[a];
+  hesapla();
+});
+$('isaretSil').addEventListener('click', () => { durum.bitti = {}; hesapla(); });
+
+// ---------- Hesap ----------
+let sonPlan = null;
+function hesapla() {
+  kaydet();
+  // kişiler
+  const kisiler = [], kisiRenk = new Map();
+  const adSayisi = new Map();
+  durum.kisiler.forEach(k => { const a = k.ad.trim(); if (a) adSayisi.set(a, (adSayisi.get(a) || 0) + 1); });
+  $('kisiler').querySelectorAll('.kisi').forEach(s => {
+    const i = +s.dataset.i, h = durum.kisiler[i];
+    const k = { ad: h.ad.trim(), haftaIci: sayiOku(h.haftaIci), haftaSonu: sayiOku(h.haftaSonu) };
+    let hata = kisiHatasi(k);
+    if (!hata && adSayisi.get(k.ad) > 1) hata = `"${k.ad}" adı iki kez yazılmış; adlar farklı olmalı.`;
+    s.querySelector('[data-k="ad"]').classList.toggle('hatali', !k.ad || adSayisi.get(k.ad) > 1);
+    for (const a of ['haftaIci', 'haftaSonu']) s.querySelector(`[data-k="${a}"]`).classList.toggle('hatali', !(k[a] >= 0 && k[a] <= 960));
+    const p = s.querySelector('.uyari'); p.hidden = !hata; p.textContent = hata;
+    if (!hata) { kisiRenk.set(k.ad, RENK[i % RENK.length]); kisiler.push(k); }
+  });
+  $('kisiToplam').innerHTML = kisiler.length ? `Hafta içi günde <b>${sureYaz(kisiler.reduce((t, k) => t + k.haftaIci, 0))}</b>` : '';
+
+  // işler
+  const adlar = kisiler.map(k => k.ad), gorevler = [];
+  $('isler').querySelectorAll('.is').forEach(s => {
+    const i = +s.dataset.i, h = durum.isler[i];
+    const g = { oda: h.oda.trim() || 'Oda belirsiz', ad: h.ad.trim() || `${i + 1}. iş`, kat: h.kat, dakika: sayiOku(h.dakika), kim: h.kim };
+    const hata = gorevHatasi(g, adlar);
+    s.querySelector('[data-k="dakika"]').classList.toggle('hatali', !(g.dakika > 0 && g.dakika <= 960));
+    s.querySelector('[data-k="kim"]').classList.toggle('hatali', !!g.kim && !adlar.includes(g.kim));
+    const p = s.querySelector('.uyari'); p.hidden = !hata; p.textContent = hata;
+    if (!hata) gorevler.push({ ...g, anahtar: isAnahtar(h) });
+  });
+  $('isToplam').innerHTML = gorevler.length ? `${gorevler.length} iş · <b>${sureYaz(gorevler.reduce((t, g) => t + g.dakika, 0))}</b>` : '';
+
+  // tarihler
+  const b = tarihOku(durum.baslangic), s = tarihOku(durum.bitis);
+  let tarihHata = '';
+  if (!b || !s) tarihHata = 'İki tarihi de seçmeliyim.';
+  else if (s < b) tarihHata = 'Bitiş tarihi başlangıçtan önce olamaz.';
+  $('tarihHata').hidden = !tarihHata; $('tarihHata').textContent = tarihHata;
+  $('baslangic').classList.toggle('hatali', !b || (!!tarihHata && !!s));
+  $('bitis').classList.toggle('hatali', !s || (!!tarihHata && !!b));
+
+  if (tarihHata || !kisiler.length || !gorevler.length) {
+    sonPlan = null;
+    const neden = tarihHata ? 'Önce tarihleri düzeltmeliyim.' : !kisiler.length ? 'Plan için en az bir kişi gerekiyor.' : 'Plan için en az bir iş gerekiyor.';
+    $('ozet').innerHTML = `<div class="etiket">Plan</div><div class="dev">—</div><p class="cumle">${neden}</p>`;
+    $('paylar').innerHTML = ''; $('payNot').textContent = ''; $('plan').innerHTML = '<p class="bos">Plan burada görünecek.</p>';
+    $('isaretSil').hidden = true;
+    return;
+  }
+
+  const p = planla({ kisiler, gorevler, baslangic: durum.baslangic, bitis: durum.bitis });
+  sonPlan = p;
+  ozetCiz(p);
+  payCiz(p, kisiRenk);
+  planCiz(p, kisiRenk);
+}
+
+function ozetCiz(p) {
+  const bitenDk = p.atamalar.filter(a => durum.bitti[a.anahtar]).reduce((t, a) => t + a.dakika, 0);
+  const oran = p.planli > 0 ? (bitenDk / p.planli) * 100 : 0;
+  const gunSayisi = p.gunler.length;
+  let dev, cumle, gec = false;
+  if (!p.atamalar.length) {
+    dev = 'Hiçbir iş sığmıyor'; gec = true;
+    cumle = 'Her iş bir günde bitecek gibi planlanıyor; kimsenin bir günde ayırabildiği süre yetmiyor.';
+  } else if (p.gecikme > 0) {
+    gec = true;
+    dev = `${p.gecikme} gün gecikiyor`;
+    cumle = `Son iş <b>${tarihYaz(p.sonTarih)}</b> bitiyor; hedef <b>${tarihYaz(durum.bitis)}</b>. Birine daha fazla vakit yazmalı ya da bazı işleri bırakmalıyım.`;
+  } else {
+    dev = `${tarihYaz(p.sonTarih)} bitiyor`;
+    const pay = gunFarki(p.sonTarih, durum.bitis);
+    cumle = pay > 0 ? `Hedeften <b>${pay} gün</b> önce bitiyor. Arada ${pay === 1 ? 'bir' : pay} günlük pay var.` : 'Tam son gün bitiyor; hiç pay yok.';
+  }
+  if (p.sigmayan.length) { gec = true; cumle += ` <b>${p.sigmayan.length} iş</b> hiçbir güne sığmıyor (aşağıda).`; }
+  $('ozet').innerHTML = `
+    <div class="etiket">${tarihYaz(durum.baslangic, false)} → ${tarihYaz(durum.bitis, false)}</div>
+    <div class="dev${gec ? ' gec' : ''}">${dev}</div>
+    <p class="cumle">${cumle}</p>
+    <div class="kutular">
+      <div><b>${sureYaz(p.planli)}</b><span>Toplam iş (${p.atamalar.length} iş)</span></div>
+      <div><b>${gunSayisi} gün</b><span>Temizlik yapılan gün</span></div>
+      <div><b>${sureYaz(p.zamanTop)}</b><span>Hedefe kadar evdekilerin vakti</span></div>
+      <div><b>%${Math.round(oran)}</b><span>Bitirdiğim (${sureYaz(bitenDk)})</span></div>
+    </div>
+    <div class="ilerleme" role="progressbar" aria-label="Biten işler" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(oran)}"><i style="width:${oran}%"></i></div>`;
+}
+
+function payCiz(p, renk) {
+  const en = Math.max(...p.kisiler.map(k => Math.max(k.pay, k.adilPay)), 1);
+  $('paylar').innerHTML = p.kisiler.map(k => `
+    <div class="pay"><span class="ad">${esc(k.ad)}<small>${k.is} iş · ${sureYaz(k.dakika)}</small></span>
+      <span class="cubuk" title="Çizgi: vaktine göre düşen pay"><i style="width:${(k.pay / en) * 100}%;background:${renk.get(k.ad)}"></i><em style="left:calc(${(k.adilPay / en) * 100}% - 1px)"></em></span>
+      <b>%${Math.round(k.pay)}</b></div>`).join('');
+  $('payNot').innerHTML = 'Renkli çubuk işlerin ne kadarını yaptığını, açık çizgi ise <b>vaktine göre</b> ne kadarının düşeceğini gösteriyor. Çok vakti olan çok iş alıyor; ama işler bölünmediği ve toz sırası beklettiği için tam eşit olmuyor.';
+}
+
+function planCiz(p, renk) {
+  const gunlerHtml = p.gunler.map(g => {
+    const gecmis = gunFarki(durum.bitis, g.tarih) > 0;
+    return `<div class="gun"><h3${gecmis ? ' class="gecmis"' : ''}>${tarihYaz(g.tarih)}<span>${sureYaz(g.dakika)}${gecmis ? ' · hedeften sonra' : ''}</span></h3>
+      ${g.isler.map(a => `<label class="plan-is${durum.bitti[a.anahtar] ? ' bitti' : ''}">
+        <input type="checkbox" data-bitti="${esc(a.anahtar)}"${durum.bitti[a.anahtar] ? ' checked' : ''}>
+        <span class="yazi">${esc(a.ad)} <small>· ${esc(a.oda)} · ${sureYaz(a.dakika)}</small></span>
+        <span class="rozet" style="background:${renk.get(a.kisi)}">${esc(a.kisi)}</span></label>`).join('')}</div>`;
+  }).join('');
+  const sig = p.sigmayan.length ? `<div class="sigmayan"><b>Sığmayan işler</b>${p.sigmayan.map(g => `<div>${esc(g.ad)} <small>· ${esc(g.oda)} · ${sureYaz(g.dakika)}</small> — ${esc(g.neden)}</div>`).join('')}<div class="not">Bu işi ikiye bölebilir ya da birinin o günkü süresini artırabilirim.</div></div>` : '';
+  $('plan').innerHTML = gunlerHtml + sig;
+  $('isaretSil').hidden = !Object.keys(durum.bitti).length;
+}
+
+function ciz() {
+  $('baslangic').value = durum.baslangic; $('bitis').value = durum.bitis;
+  kisileriCiz(); isleriCiz(); hesapla();
+}
+ciz();
+</script>
+</body>
+</html>
